@@ -86,6 +86,11 @@ rcl_ret_t rcl_node_type_cache_fini(rcl_node_t * node);
  * with the node with the node's type cache. Multiple registrations of the same
  * type will increment its registration count.
  *
+ * The type cache is not synchronized, so calls that use the type cache of the
+ * same node must be serialized by the caller.
+ * That includes the init and fini functions of publishers, subscriptions,
+ * clients and services on that node, which register and unregister types.
+ *
  * <hr>
  * Attribute          | Adherence
  * ------------------ | -------------
@@ -117,6 +122,11 @@ rcl_ret_t rcl_node_type_cache_register_type(
  * the node's type cache. If the type has been registered multiple times, the
  * type will only be removed if its registration count reaches 0.
  *
+ * The type cache is not synchronized, so calls that use the type cache of the
+ * same node must be serialized by the caller.
+ * That includes the init and fini functions of publishers, subscriptions,
+ * clients and services on that node, which register and unregister types.
+ *
  * <hr>
  * Attribute          | Adherence
  * ------------------ | -------------
@@ -143,6 +153,15 @@ rcl_ret_t rcl_node_type_cache_unregister_type(
  *
  * The `type_info` field must point to an allocated `rcl_type_info_t` object to
  * which the type information will be written.
+ *
+ * The returned pointers refer to data owned by the type cache.
+ * They stay valid only until the type is unregistered, so the caller must keep
+ * calls that unregister types on this node from running while it uses them.
+ *
+ * The type cache is not synchronized, so calls that use the type cache of the
+ * same node must be serialized by the caller.
+ * That includes the init and fini functions of publishers, subscriptions,
+ * clients and services on that node, which register and unregister types.
  *
  * <hr>
  * Attribute          | Adherence

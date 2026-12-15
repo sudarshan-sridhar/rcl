@@ -596,6 +596,10 @@ rcl_ret_t rcl_node_type_description_service_init(
  * This function may be called to handle incoming requests by any client starting the service.
  * It is not intended to be called directly by users.
  *
+ * The response is filled from the node's type cache, so this function must not
+ * run concurrently with calls that register or unregister types on the same
+ * node, see rcl_node_type_cache_register_type().
+ *
  * <hr>
  * Attribute          | Adherence
  * ------------------ | -------------

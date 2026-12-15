@@ -136,6 +136,15 @@ rcl_get_zero_initialized_publisher(void);
  * // ... error handling for rcl_deinitialize_node()
  * ```
  *
+ * This function registers the type of the publisher in the node's type cache,
+ * which rcl does not synchronize.
+ * It must not run concurrently with any other call that uses the type cache of
+ * the same `node`: the init and fini functions of publishers, subscriptions,
+ * clients and services (also the ones in rcl_action and rcl_lifecycle built on
+ * them) and the rcl_node_type_cache_* functions.
+ * Callers that create or finalize entities of one node from several threads
+ * must serialize these calls per node.
+ *
  * <hr>
  * Attribute          | Adherence
  * ------------------ | -------------
@@ -174,6 +183,15 @@ rcl_publisher_init(
  *
  * After calling, calls to rcl_publish will fail when using this publisher.
  * However, the given node handle is still valid.
+ *
+ * This function unregisters the type of the publisher from the node's type cache,
+ * which rcl does not synchronize.
+ * It must not run concurrently with any other call that uses the type cache of
+ * the same `node`: the init and fini functions of publishers, subscriptions,
+ * clients and services (also the ones in rcl_action and rcl_lifecycle built on
+ * them) and the rcl_node_type_cache_* functions.
+ * Callers that create or finalize entities of one node from several threads
+ * must serialize these calls per node.
  *
  * <hr>
  * Attribute          | Adherence

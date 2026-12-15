@@ -142,6 +142,15 @@ rcl_get_zero_initialized_client(void);
  * // ... error handling for rcl_node_fini()
  * ```
  *
+ * This function registers the type of the client in the node's type cache,
+ * which rcl does not synchronize.
+ * It must not run concurrently with any other call that uses the type cache of
+ * the same `node`: the init and fini functions of publishers, subscriptions,
+ * clients and services (also the ones in rcl_action and rcl_lifecycle built on
+ * them) and the rcl_node_type_cache_* functions.
+ * Callers that create or finalize entities of one node from several threads
+ * must serialize these calls per node.
+ *
  * <hr>
  * Attribute          | Adherence
  * ------------------ | -------------
@@ -178,6 +187,15 @@ rcl_client_init(
  * After calling this function, calls to rcl_send_request() and
  * rcl_take_response() will fail when using this client.
  * However, the given node handle is still valid.
+ *
+ * This function unregisters the type of the client from the node's type cache,
+ * which rcl does not synchronize.
+ * It must not run concurrently with any other call that uses the type cache of
+ * the same `node`: the init and fini functions of publishers, subscriptions,
+ * clients and services (also the ones in rcl_action and rcl_lifecycle built on
+ * them) and the rcl_node_type_cache_* functions.
+ * Callers that create or finalize entities of one node from several threads
+ * must serialize these calls per node.
  *
  * <hr>
  * Attribute          | Adherence
